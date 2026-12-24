@@ -1,0 +1,65 @@
+unit_tests:
+  - name: orders_incremental_run_keeps_the_latest_event
+    description: Late events, deletes and duplicates must not change the result of an incremental run.
+    model: orders_current
+    overrides:
+      macros: {is_incremental: true}
+    given:
+      - input: this
+        rows:
+          - {order_id: 1, order_status: completed, is_deleted: false, lsn: 200, ingested_at: 2018-04-13 10:00:00}
+          - {order_id: 2, order_status: null, is_deleted: true, lsn: 200, ingested_at: 2018-04-13 10:00:00}
+          - {order_id: 3, order_status: placed, is_deleted: false, lsn: 200, ingested_at: 2018-04-13 10:00:00}
+      - input: ref('stg_app__order_events')
+        rows:
+          # Order 1: an older event lands late -> no change
+          - {order_id: 1, order_status: shipped, is_deleted: false, lsn: 150, ingested_at: 2018-04-14 10:00:00}
+          # Order 2: an older event lands after the delete -> stays deleted
+          - {order_id: 2, order_status: completed, is_deleted: false, lsn: 150, ingested_at: 2018-04-14 10:00:00}
+          # Order 3: two real changes, and the last one landed twice -> last change, first copy
+          - {order_id: 3, order_status: shipped, is_deleted: false, lsn: 300, ingested_at: 2018-04-14 10:00:00}
+          - {order_id: 3, order_status: completed, is_deleted: false, lsn: 400, ingested_at: 2018-04-14 11:00:00}
+          - {order_id: 3, order_status: completed, is_deleted: false, lsn: 400, ingested_at: 2018-04-14 12:00:00}
+          # Order 4: new order -> added
+          - {order_id: 4, order_status: placed, is_deleted: false, lsn: 500, ingested_at: 2018-04-14 10:00:00}
+    expect:
+      # The rows sent to the merge
+      rows:
+        - {order_id: 3, order_status: completed, lsn: 400, ingested_at: 2018-04-14 11:00:00}
+        - {order_id: 4, order_status: placed, lsn: 500, ingested_at: 2018-04-14 10:00:00}
+
+  - name: revenue_follows_finance_rules
+    description: One payment per rule. Only payments 1 and 7 are revenue.
+    model: fct_payments
+    given:
+      - input: ref('payments_current')
+        rows:
+          - {payment_id: 1, order_id: 1, payment_status: success, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 2, order_id: 1, payment_status: failed, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 3, order_id: 1, payment_status: pending, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 4, order_id: 2, payment_status: success, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 5, order_id: 3, payment_status: success, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 6, order_id: 4, payment_status: success, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 7, order_id: 5, payment_status: success, amount_cents: 1000, is_deleted: false}
+          - {payment_id: 8, order_id: 99, payment_status: success, amount_cents: 1000, is_deleted: false}
+      - input: ref('orders_current')
+        rows:
+          - {order_id: 1, customer_id: 10, order_status: completed, is_deleted: false}
+          - {order_id: 2, customer_id: 10, order_status: returned, is_deleted: false}
+          - {order_id: 3, customer_id: null, order_status: null, is_deleted: true}
+          - {order_id: 4, customer_id: 20, order_status: completed, is_deleted: false}
+          - {order_id: 5, customer_id: 900, order_status: completed, is_deleted: false}
+      - input: ref('dim_customers')
+        rows:
+          - {customer_id: 10, is_test: false}
+          - {customer_id: 20, is_test: true}
+    expect:
+      rows:
+        - {payment_id: 1, is_revenue: true}     # normal order
+        - {payment_id: 2, is_revenue: false}    # failed payment
+        - {payment_id: 3, is_revenue: false}    # pending payment
+        - {payment_id: 4, is_revenue: false}    # returned order
+        - {payment_id: 5, is_revenue: false}    # deleted order
+        - {payment_id: 6, is_revenue: false}    # test customer
+        - {payment_id: 7, is_revenue: true}     # customer not in the export
+        - {payment_id: 8, is_revenue: false}    # order has not landed yet

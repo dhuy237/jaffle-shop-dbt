@@ -1,0 +1,27 @@
+sources:
+  - name: app_db
+    schema: raw
+    description: App database (PostgreSQL). Orders and payments land as CDC events, customers as a daily export.
+    tables:
+      - name: cdc_orders
+        description: Every change in the orders table, sent by Debezium through Kafka. Can hold duplicates and late events.
+        config: &cdc_freshness
+          # Run `dbt source freshness` before each build. In production this would have caught
+          # the payments outage on 13 Apr. On this 2018 data it always reports "stale".
+          loaded_at_field: cast(ingested_at as timestamp)
+          freshness:
+            warn_after: {count: 1, period: hour}
+            error_after: {count: 3, period: hour}
+      - name: cdc_payments
+        description: Every change in the payments table. The gateway column was added during the week.
+        config: *cdc_freshness
+      - name: customers
+        description: Full daily export. Each file replaces the previous one. Contains PII.
+        config:
+          meta: {contains_pii: true}
+
+  - name: finance
+    schema: raw
+    tables:
+      - name: finance_daily_revenue
+        description: Daily revenue that Finance pulled from the app database, for orders created 10 to 16 Apr 2018.

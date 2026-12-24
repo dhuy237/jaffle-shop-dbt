@@ -1,0 +1,7 @@
+models:
+  - name: finance_revenue_reconciliation
+    description: Our daily revenue compared with Finance's, one row per date and payment method.
+    columns:
+      - name: result
+        description: match, known_difference (explained in the README) or unexpected_difference.
+        data_tests: [not_null]

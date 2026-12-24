@@ -1,0 +1,16 @@
+snapshots:
+  - name: customers_snapshot
+    description: >
+      History of every customer change, with PII in clear text. Restricted schema.
+      Each export replaces the previous one, so this table is the only place old values
+      are kept. It cannot be rebuilt from the raw files, so back it up.
+    relation: ref('stg_app__customers')
+    config:
+      schema: pii
+      tags: ['pii']
+      unique_key: customer_id
+      # updated_at gives the real change time. A `check` strategy would save the run time instead.
+      strategy: timestamp
+      updated_at: updated_at
+      # If a customer disappears from the export, keep the last values and mark the row as deleted
+      hard_deletes: new_record

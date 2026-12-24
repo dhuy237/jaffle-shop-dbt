@@ -1,0 +1,31 @@
+name: jaffle_shop
+version: "1.0.0"
+config-version: 2
+profile: jaffle_shop
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # The incremental models read this many hours again before the last loaded event.
+  # Reading an event twice is safe, because a row only changes when the LSN is higher.
+  cdc_lookback_hours: 24
+
+models:
+  jaffle_shop:
+    staging:
+      +materialized: view
+      +schema: staging
+    current_state:
+      # Materialization, unique key and strategy are set inside each model
+      +schema: current_state
+    marts:
+      +materialized: table
+      +schema: marts
+    reconciliation:
+      +materialized: table
+      +schema: reconciliation
+
+seeds:
+  jaffle_shop:
+    +schema: reconciliation

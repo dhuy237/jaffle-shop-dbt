@@ -1,0 +1,12 @@
+seeds:
+  - name: known_finance_differences
+    description: >
+      Differences from Finance that were investigated and explained in the README.
+      Remove a row when its cause is fixed.
+    config:
+      column_types:
+        order_date: date
+        payment_method: varchar
+        order_count_diff: bigint
+        amount_diff: decimal(18, 2)
+        reason: varchar

@@ -1,0 +1,9 @@
+# Kept in the repo so the project runs without any setup. It holds no secrets.
+jaffle_shop:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse.duckdb
+      schema: analytics   # final schemas are analytics_staging, analytics_marts, ...
+      threads: 4

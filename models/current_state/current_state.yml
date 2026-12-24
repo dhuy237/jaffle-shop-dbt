@@ -1,0 +1,68 @@
+models:
+  - name: orders_current
+    description: One row per order with its latest state in the app database. Filter `not is_deleted` for live orders.
+    data_tests:
+      - holds_latest_event:
+          arguments: {events: ref('stg_app__order_events'), key: order_id}
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: is_deleted
+        description: True when the order was deleted in the app. The other order columns are then empty.
+        data_tests: [not_null]
+      - name: customer_id
+        data_tests:
+          - not_null:
+              config: {where: not is_deleted}
+          # Warn only: Finance counts orders whose customer is not in the export
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_id}
+              config: {severity: warn}
+      - name: created_at
+        data_tests:
+          - not_null:
+              config: {where: not is_deleted}
+      - name: order_status
+        data_tests:
+          - not_null:
+              config: {where: not is_deleted}
+          # Error: a new status could be counted as revenue by mistake
+          - accepted_values:
+              arguments: {values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']}
+
+  - name: payments_current
+    description: One row per payment with its latest state in the app database.
+    data_tests:
+      - holds_latest_event:
+          arguments: {events: ref('stg_app__payment_events'), key: payment_id}
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null:
+              config: {where: not is_deleted}
+          # Warn only: a payment can land before its order. The next run fixes it.
+          - relationships:
+              arguments: {to: ref('orders_current'), field: order_id}
+              config: {severity: warn}
+      - name: payment_method
+        data_tests:
+          # Warn only: a new method (like apple_pay) is real revenue and must not block the build
+          - accepted_values:
+              arguments: {values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']}
+              config: {severity: warn}
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['pending', 'success', 'failed']}
+      - name: amount_cents
+        description: Amount in cents, as in the app database.
+        data_tests:
+          - not_null:
+              config: {where: not is_deleted}
+          # Warn only: Finance includes these payments. See payment 2186 in the README.
+          - not_negative:
+              config: {severity: warn}
+      - name: gateway
+        description: Payment provider. Added by the source team in batch 2, so it is empty for older payments.

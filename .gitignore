@@ -1,0 +1,14 @@
+# Local environment
+.venv/
+venv/
+__pycache__/
+
+# dbt output. Compiled SQL contains the PII salt, so never commit target/ or logs/
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# Local warehouse
+*.duckdb
+*.duckdb.wal

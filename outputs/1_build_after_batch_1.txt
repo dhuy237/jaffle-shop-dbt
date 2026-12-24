@@ -1,0 +1,177 @@
+$ python scripts/load_raw.py --batch 1
+Loading batch 1
+  raw.cdc_orders: 3861 rows loaded, 3861 rows in total
+  raw.cdc_payments: 3948 rows loaded, 3948 rows in total
+  raw.customers: replaced, 500 rows
+  raw.finance_daily_revenue: replaced, 31 rows
+
+$ dbt build --exclude-resource-type unit_test --exclude tag:finance_check
+12:38:16  Running with dbt=1.12.8
+12:38:16  Registered adapter: duckdb=1.12.0
+12:38:17  Found 11 models, 57 data tests, 1 seed, 1 snapshot, 4 sources, 535 macros, 2 unit tests
+12:38:17  
+12:38:17  Concurrency: 4 threads (target='dev')
+12:38:17  
+12:38:17  1 of 68 START sql view model analytics_pii.stg_app__customers .................. [RUN]
+12:38:17  4 of 68 START sql view model analytics_staging.stg_finance__daily_revenue ...... [RUN]
+12:38:17  2 of 68 START sql view model analytics_staging.stg_app__order_events ........... [RUN]
+12:38:17  3 of 68 START sql view model analytics_staging.stg_app__payment_events ......... [RUN]
+12:38:17  2 of 68 OK created sql view model analytics_staging.stg_app__order_events ...... [OK in 0.14s]
+12:38:17  3 of 68 OK created sql view model analytics_staging.stg_app__payment_events .... [OK in 0.14s]
+12:38:17  1 of 68 OK created sql view model analytics_pii.stg_app__customers ............. [OK in 0.16s]
+12:38:17  4 of 68 OK created sql view model analytics_staging.stg_finance__daily_revenue . [OK in 0.15s]
+12:38:17  5 of 68 START seed file analytics_reconciliation.known_finance_differences ..... [RUN]
+12:38:17  6 of 68 START test accepted_values_stg_app__order_events_op__r__c__u__d ........ [RUN]
+12:38:17  7 of 68 START test not_null_stg_app__order_events_event_id ..................... [RUN]
+12:38:17  8 of 68 START test not_null_stg_app__order_events_ingested_at .................. [RUN]
+12:38:17  6 of 68 PASS accepted_values_stg_app__order_events_op__r__c__u__d .............. [PASS in 0.14s]
+12:38:17  9 of 68 START test not_null_stg_app__order_events_lsn .......................... [RUN]
+12:38:17  7 of 68 PASS not_null_stg_app__order_events_event_id ........................... [PASS in 0.15s]
+12:38:17  8 of 68 PASS not_null_stg_app__order_events_ingested_at ........................ [PASS in 0.15s]
+12:38:17  11 of 68 START test accepted_values_stg_app__payment_events_op__r__c__u__d ..... [RUN]
+12:38:17  10 of 68 START test not_null_stg_app__order_events_order_id .................... [RUN]
+12:38:18  5 of 68 OK loaded seed file analytics_reconciliation.known_finance_differences . [INSERT 4 in 0.20s]
+12:38:18  12 of 68 START test not_null_stg_app__payment_events_event_id .................. [RUN]
+12:38:18  10 of 68 PASS not_null_stg_app__order_events_order_id .......................... [PASS in 0.05s]
+12:38:18  9 of 68 PASS not_null_stg_app__order_events_lsn ................................ [PASS in 0.08s]
+12:38:18  13 of 68 START test not_null_stg_app__payment_events_ingested_at ............... [RUN]
+12:38:18  11 of 68 PASS accepted_values_stg_app__payment_events_op__r__c__u__d ........... [PASS in 0.07s]
+12:38:18  14 of 68 START test not_null_stg_app__payment_events_lsn ....................... [RUN]
+12:38:18  15 of 68 START test not_null_stg_app__payment_events_payment_id ................ [RUN]
+12:38:18  12 of 68 PASS not_null_stg_app__payment_events_event_id ........................ [PASS in 0.08s]
+12:38:18  16 of 68 START test not_null_stg_app__customers_customer_id .................... [RUN]
+12:38:18  13 of 68 PASS not_null_stg_app__payment_events_ingested_at ..................... [PASS in 0.08s]
+12:38:18  14 of 68 PASS not_null_stg_app__payment_events_lsn ............................. [PASS in 0.07s]
+12:38:18  18 of 68 START test not_null_stg_app__customers_updated_at ..................... [RUN]
+12:38:18  17 of 68 START test not_null_stg_app__customers_is_test ........................ [RUN]
+12:38:18  15 of 68 PASS not_null_stg_app__payment_events_payment_id ...................... [PASS in 0.07s]
+12:38:18  19 of 68 START test unique_stg_app__customers_customer_id ...................... [RUN]
+12:38:18  16 of 68 PASS not_null_stg_app__customers_customer_id .......................... [PASS in 0.07s]
+12:38:18  20 of 68 START test unique_combination_of_columns_stg_finance__daily_revenue_order_date__payment_method  [RUN]
+12:38:18  18 of 68 PASS not_null_stg_app__customers_updated_at ........................... [PASS in 0.05s]
+12:38:18  21 of 68 START sql incremental model analytics_current_state.orders_current .... [RUN]
+12:38:18  17 of 68 PASS not_null_stg_app__customers_is_test .............................. [PASS in 0.07s]
+12:38:18  22 of 68 START sql incremental model analytics_current_state.payments_current .. [RUN]
+12:38:18  19 of 68 PASS unique_stg_app__customers_customer_id ............................ [PASS in 0.06s]
+12:38:18  23 of 68 START snapshot analytics_pii.customers_snapshot ....................... [RUN]
+12:38:18  20 of 68 PASS unique_combination_of_columns_stg_finance__daily_revenue_order_date__payment_method  [PASS in 0.14s]
+12:38:18  21 of 68 OK created sql incremental model analytics_current_state.orders_current  [OK 1774 in 0.18s]
+12:38:18  22 of 68 OK created sql incremental model analytics_current_state.payments_current  [OK 2073 in 0.17s]
+12:38:18  24 of 68 START test accepted_values_orders_current_order_status__placed__shipped__completed__return_pending__returned  [RUN]
+12:38:18  25 of 68 START test accepted_values_payments_current_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay  [RUN]
+12:38:18  26 of 68 START test accepted_values_payments_current_payment_status__pending__success__failed  [RUN]
+12:38:18  23 of 68 OK snapshotted analytics_pii.customers_snapshot ....................... [OK 500 in 0.15s]
+12:38:18  27 of 68 START test holds_latest_event_orders_current_ref_stg_app__order_events___order_id  [RUN]
+12:38:18  26 of 68 PASS accepted_values_payments_current_payment_status__pending__success__failed  [PASS in 0.08s]
+12:38:18  24 of 68 PASS accepted_values_orders_current_order_status__placed__shipped__completed__return_pending__returned  [PASS in 0.11s]
+12:38:18  25 of 68 PASS accepted_values_payments_current_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay  [PASS in 0.09s]
+12:38:18  28 of 68 START test holds_latest_event_payments_current_ref_stg_app__payment_events___payment_id  [RUN]
+12:38:18  29 of 68 START test not_negative_payments_current_amount_cents ................. [RUN]
+12:38:18  30 of 68 START test not_null_orders_current_created_at ......................... [RUN]
+12:38:18  27 of 68 PASS holds_latest_event_orders_current_ref_stg_app__order_events___order_id  [PASS in 0.08s]
+12:38:18  31 of 68 START test not_null_orders_current_customer_id ........................ [RUN]
+12:38:18  28 of 68 PASS holds_latest_event_payments_current_ref_stg_app__payment_events___payment_id  [PASS in 0.07s]
+12:38:18  29 of 68 PASS not_negative_payments_current_amount_cents ....................... [PASS in 0.07s]
+12:38:18  33 of 68 START test not_null_orders_current_order_id ........................... [RUN]
+12:38:18  30 of 68 PASS not_null_orders_current_created_at ............................... [PASS in 0.06s]
+12:38:18  32 of 68 START test not_null_orders_current_is_deleted ......................... [RUN]
+12:38:18  31 of 68 PASS not_null_orders_current_customer_id .............................. [PASS in 0.06s]
+12:38:18  34 of 68 START test not_null_orders_current_order_status ....................... [RUN]
+12:38:18  35 of 68 START test not_null_payments_current_amount_cents ..................... [RUN]
+12:38:18  32 of 68 PASS not_null_orders_current_is_deleted ............................... [PASS in 0.05s]
+12:38:18  36 of 68 START test not_null_payments_current_order_id ......................... [RUN]
+12:38:18  33 of 68 PASS not_null_orders_current_order_id ................................. [PASS in 0.07s]
+12:38:18  35 of 68 PASS not_null_payments_current_amount_cents ........................... [PASS in 0.05s]
+12:38:18  38 of 68 START test relationships_payments_current_order_id__order_id__ref_orders_current_  [RUN]
+12:38:18  37 of 68 START test not_null_payments_current_payment_id ....................... [RUN]
+12:38:18  34 of 68 PASS not_null_orders_current_order_status ............................. [PASS in 0.10s]
+12:38:18  39 of 68 START test unique_orders_current_order_id ............................. [RUN]
+12:38:18  36 of 68 PASS not_null_payments_current_order_id ............................... [PASS in 0.08s]
+12:38:18  40 of 68 START test unique_payments_current_payment_id ......................... [RUN]
+12:38:18  38 of 68 WARN 3 relationships_payments_current_order_id__order_id__ref_orders_current_  [WARN 3 in 0.07s]
+12:38:18  41 of 68 START test warn_hours_with_orders_but_no_payments ..................... [RUN]
+12:38:18  37 of 68 PASS not_null_payments_current_payment_id ............................. [PASS in 0.09s]
+12:38:18  39 of 68 PASS unique_orders_current_order_id ................................... [PASS in 0.06s]
+12:38:18  42 of 68 START test warn_orders_without_payment ................................ [RUN]
+12:38:18  43 of 68 START test assert_snapshot_matches_latest_export ...................... [RUN]
+12:38:18  40 of 68 PASS unique_payments_current_payment_id ............................... [PASS in 0.05s]
+12:38:18  41 of 68 WARN 4 warn_hours_with_orders_but_no_payments ......................... [WARN 4 in 0.06s]
+12:38:18  42 of 68 WARN 66 warn_orders_without_payment ................................... [WARN 66 in 0.04s]
+12:38:18  43 of 68 PASS assert_snapshot_matches_latest_export ............................ [PASS in 0.04s]
+12:38:18  44 of 68 START sql table model analytics_marts.dim_customers_history ........... [RUN]
+12:38:18  44 of 68 OK created sql table model analytics_marts.dim_customers_history ...... [OK 500 in 0.05s]
+12:38:18  45 of 68 START test assert_customer_history_has_no_gaps_or_overlaps ............ [RUN]
+12:38:18  47 of 68 START test not_null_dim_customers_history_customer_version_id ......... [RUN]
+12:38:18  46 of 68 START test not_null_dim_customers_history_customer_id ................. [RUN]
+12:38:18  48 of 68 START test not_null_dim_customers_history_valid_from .................. [RUN]
+12:38:18  47 of 68 PASS not_null_dim_customers_history_customer_version_id ............... [PASS in 0.06s]
+12:38:18  46 of 68 PASS not_null_dim_customers_history_customer_id ....................... [PASS in 0.06s]
+12:38:18  49 of 68 START test unique_dim_customers_history_customer_version_id ........... [RUN]
+12:38:18  48 of 68 PASS not_null_dim_customers_history_valid_from ........................ [PASS in 0.07s]
+12:38:18  45 of 68 PASS assert_customer_history_has_no_gaps_or_overlaps .................. [PASS in 0.08s]
+12:38:18  49 of 68 PASS unique_dim_customers_history_customer_version_id ................. [PASS in 0.02s]
+12:38:18  50 of 68 START sql table model analytics_marts.dim_customers ................... [RUN]
+12:38:19  50 of 68 OK created sql table model analytics_marts.dim_customers .............. [OK 500 in 0.03s]
+12:38:19  52 of 68 START test not_null_dim_customers_is_test ............................. [RUN]
+12:38:19  51 of 68 START test not_null_dim_customers_customer_id ......................... [RUN]
+12:38:19  54 of 68 START test unique_dim_customers_customer_id ........................... [RUN]
+12:38:19  53 of 68 START test relationships_orders_current_customer_id__customer_id__ref_dim_customers_  [RUN]
+12:38:19  51 of 68 PASS not_null_dim_customers_customer_id ............................... [PASS in 0.06s]
+12:38:19  52 of 68 PASS not_null_dim_customers_is_test ................................... [PASS in 0.07s]
+12:38:19  54 of 68 PASS unique_dim_customers_customer_id ................................. [PASS in 0.06s]
+12:38:19  53 of 68 WARN 2 relationships_orders_current_customer_id__customer_id__ref_dim_customers_  [WARN 2 in 0.07s]
+12:38:19  55 of 68 START sql table model analytics_marts.fct_payments .................... [RUN]
+12:38:19  55 of 68 OK created sql table model analytics_marts.fct_payments ............... [OK 2073 in 0.04s]
+12:38:19  59 of 68 START test not_null_fct_payments_payment_id ........................... [RUN]
+12:38:19  56 of 68 START test assert_no_pii_outside_restricted_schemas ................... [RUN]
+12:38:19  57 of 68 START test not_null_fct_payments_is_revenue ........................... [RUN]
+12:38:19  58 of 68 START test not_null_fct_payments_order_date ........................... [RUN]
+12:38:19  57 of 68 PASS not_null_fct_payments_is_revenue ................................. [PASS in 0.05s]
+12:38:19  59 of 68 PASS not_null_fct_payments_payment_id ................................. [PASS in 0.06s]
+12:38:19  60 of 68 START test unique_fct_payments_payment_id ............................. [RUN]
+12:38:19  58 of 68 PASS not_null_fct_payments_order_date ................................. [PASS in 0.07s]
+12:38:19  56 of 68 PASS assert_no_pii_outside_restricted_schemas ......................... [PASS in 0.08s]
+12:38:19  60 of 68 PASS unique_fct_payments_payment_id ................................... [PASS in 0.02s]
+12:38:19  61 of 68 START sql table model analytics_marts.fct_daily_revenue ............... [RUN]
+12:38:19  61 of 68 OK created sql table model analytics_marts.fct_daily_revenue .......... [OK 105 in 0.07s]
+12:38:19  63 of 68 START test not_null_fct_daily_revenue_order_count ..................... [RUN]
+12:38:19  64 of 68 START test not_null_fct_daily_revenue_order_date ...................... [RUN]
+12:38:19  65 of 68 START test not_null_fct_daily_revenue_payment_method .................. [RUN]
+12:38:19  62 of 68 START test not_null_fct_daily_revenue_amount .......................... [RUN]
+12:38:19  64 of 68 PASS not_null_fct_daily_revenue_order_date ............................ [PASS in 0.06s]
+12:38:19  66 of 68 START test unique_combination_of_columns_fct_daily_revenue_order_date__payment_method  [RUN]
+12:38:19  63 of 68 PASS not_null_fct_daily_revenue_order_count ........................... [PASS in 0.08s]
+12:38:19  62 of 68 PASS not_null_fct_daily_revenue_amount ................................ [PASS in 0.08s]
+12:38:19  65 of 68 PASS not_null_fct_daily_revenue_payment_method ........................ [PASS in 0.08s]
+12:38:19  66 of 68 PASS unique_combination_of_columns_fct_daily_revenue_order_date__payment_method  [PASS in 0.03s]
+12:38:19  67 of 68 START sql table model analytics_reconciliation.finance_revenue_reconciliation  [RUN]
+12:38:19  67 of 68 OK created sql table model analytics_reconciliation.finance_revenue_reconciliation  [OK 31 in 0.04s]
+12:38:19  68 of 68 START test not_null_finance_revenue_reconciliation_result ............. [RUN]
+12:38:19  68 of 68 PASS not_null_finance_revenue_reconciliation_result ................... [PASS in 0.02s]
+12:38:19  
+12:38:19  Finished running 2 incremental models, 1 seed, 1 snapshot, 5 table models, 55 data tests, 4 view models in 0 hours 0 minutes and 2.04 seconds (2.04s).
+12:38:19  
+12:38:19  Completed with 4 warnings:
+12:38:19  
+12:38:19  [WARNING]: in test relationships_payments_current_order_id__order_id__ref_orders_current_ (models/current_state/current_state.yml)
+12:38:19  [WARNING]: Got 3 results, configured to warn if != 0
+12:38:19  
+12:38:19    compiled code at target/compiled/jaffle_shop/models/current_state/current_state.yml/relationships_payments_current_86263a234c893672e232ee499b5d5008.sql
+12:38:19  
+12:38:19  [WARNING]: in test warn_hours_with_orders_but_no_payments (tests/warn_hours_with_orders_but_no_payments.sql)
+12:38:19  [WARNING]: Got 4 results, configured to warn if != 0
+12:38:19  
+12:38:19    compiled code at target/compiled/jaffle_shop/tests/warn_hours_with_orders_but_no_payments.sql
+12:38:19  
+12:38:19  [WARNING]: in test warn_orders_without_payment (tests/warn_orders_without_payment.sql)
+12:38:19  [WARNING]: Got 66 results, configured to warn if != 0
+12:38:19  
+12:38:19    compiled code at target/compiled/jaffle_shop/tests/warn_orders_without_payment.sql
+12:38:19  
+12:38:19  [WARNING]: in test relationships_orders_current_customer_id__customer_id__ref_dim_customers_ (models/current_state/current_state.yml)
+12:38:19  [WARNING]: Got 2 results, configured to warn if != 0
+12:38:19  
+12:38:19    compiled code at target/compiled/jaffle_shop/models/current_state/current_state.yml/relationships_orders_current_360c1518ef0f480b2dc6b0619954fd05.sql
+12:38:19  
+12:38:19  Done. PASS=64 WARN=4 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=68
+
